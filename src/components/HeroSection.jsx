@@ -1,7 +1,65 @@
 import { Canvas } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
 import AqueductModel from './AqueductModel'
 
 const NAV_ITEMS = ['El Centro', 'Ciclos Formativos', 'Instalaciones', 'Noticias', 'Contacto']
+
+function Stars() {
+  const canvasRef = useRef()
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    let animFrame
+
+    const resize = () => {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+    }
+    resize()
+    window.addEventListener('resize', resize)
+
+    const stars = Array.from({ length: 180 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.4 + 0.2,
+      alpha: Math.random(),
+      speed: Math.random() * 0.008 + 0.002,
+      dir: Math.random() > 0.5 ? 1 : -1,
+    }))
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      stars.forEach(s => {
+        s.alpha += s.speed * s.dir
+        if (s.alpha >= 1 || s.alpha <= 0) s.dir *= -1
+        ctx.beginPath()
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`
+        ctx.fill()
+      })
+      animFrame = requestAnimationFrame(draw)
+    }
+    draw()
+
+    return () => {
+      cancelAnimationFrame(animFrame)
+      window.removeEventListener('resize', resize)
+    }
+  }, [])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 1,
+        pointerEvents: 'none',
+      }}
+    />
+  )
+}
 
 export default function HeroSection() {
   return (
@@ -11,8 +69,11 @@ export default function HeroSection() {
       height: '100vh',
       background: 'linear-gradient(160deg, #050d1f 0%, #0a1628 60%, #060d1a 100%)',
       overflow: 'hidden',
-      fontFamily: "'Space Grotesk', sans-serif",
+      fontFamily: "'Outfit', sans-serif",
     }}>
+
+      {/* ESTRELLAS */}
+      <Stars />
 
       {/* NAVBAR */}
       <nav style={{
@@ -28,7 +89,7 @@ export default function HeroSection() {
         height: '68px',
         borderBottom: '1px solid rgba(255,255,255,0.08)',
         backdropFilter: 'blur(12px)',
-        background: 'rgba(5, 13, 31, 0.7)',
+        background: 'rgba(5,13,31,0.7)',
         pointerEvents: 'auto',
       }}>
         <img
@@ -44,15 +105,15 @@ export default function HeroSection() {
                 background: 'none',
                 border: 'none',
                 color: 'rgba(255,255,255,0.5)',
-                fontSize: '13px',
+                fontSize: '14px',
                 fontWeight: 500,
-                letterSpacing: '0.04em',
+                letterSpacing: '0.02em',
                 cursor: 'pointer',
-                fontFamily: "'Space Grotesk', sans-serif",
+                fontFamily: "'Outfit', sans-serif",
                 transition: 'color 0.2s',
                 padding: '4px 0',
               }}
-              onMouseEnter={e => e.target.style.color = '#c8ff00'}
+              onMouseEnter={e => e.target.style.color = '#c84b2f'}
               onMouseLeave={e => e.target.style.color = 'rgba(255,255,255,0.5)'}
             >
               {item}
@@ -60,30 +121,31 @@ export default function HeroSection() {
           ))}
         </div>
         <button style={{
-          background: '#c8ff00',
-          color: '#050d1f',
+          background: '#c84b2f',
+          color: '#ffffff',
           border: 'none',
-          borderRadius: '4px',
+          borderRadius: '6px',
           padding: '10px 22px',
-          fontSize: '12px',
-          fontWeight: 700,
-          letterSpacing: '0.1em',
+          fontSize: '13px',
+          fontWeight: 600,
+          letterSpacing: '0.06em',
           textTransform: 'uppercase',
           cursor: 'pointer',
-          fontFamily: "'Space Grotesk', sans-serif",
+          fontFamily: "'Outfit', sans-serif",
+          transition: 'background 0.2s',
         }}
-          onMouseEnter={e => e.target.style.background = '#d4ff33'}
-          onMouseLeave={e => e.target.style.background = '#c8ff00'}
+          onMouseEnter={e => e.target.style.background = '#a83a20'}
+          onMouseLeave={e => e.target.style.background = '#c84b2f'}
         >
           Matricúlate
         </button>
       </nav>
 
-      {/* CANVAS 3D — ocupa toda la pantalla, recibe todos los clicks */}
+      {/* CANVAS 3D */}
       <div style={{
         position: 'absolute',
         inset: 0,
-        zIndex: 0,
+        zIndex: 2,
       }}>
         <Canvas
           camera={{ position: [0, 4, 14], fov: 45 }}
@@ -95,24 +157,26 @@ export default function HeroSection() {
         </Canvas>
       </div>
 
-      {/* TEXTO — pointer-events none para no bloquear la isla */}
+      {/* TEXTO */}
       <div style={{
         position: 'absolute',
         bottom: '12%',
         left: '48px',
         zIndex: 20,
-        maxWidth: '460px',
+        maxWidth: '480px',
         pointerEvents: 'none',
       }}>
         <div style={{
           display: 'inline-block',
-          background: '#7c3aed',
-          color: '#ffffff',
+          background: 'rgba(200,75,47,0.15)',
+          border: '1px solid rgba(200,75,47,0.4)',
+          color: '#c84b2f',
           fontSize: '11px',
-          fontWeight: 700,
+          fontWeight: 600,
           letterSpacing: '0.2em',
           textTransform: 'uppercase',
           padding: '6px 14px',
+          borderRadius: '4px',
           marginBottom: '20px',
         }}>
           Mérida · Extremadura
@@ -120,19 +184,19 @@ export default function HeroSection() {
 
         <h1 style={{
           fontSize: 'clamp(52px, 8vw, 96px)',
-          fontWeight: 700,
+          fontWeight: 800,
           lineHeight: 0.95,
           color: '#ffffff',
           marginBottom: '20px',
           letterSpacing: '-0.03em',
-          fontFamily: "'Space Grotesk', sans-serif",
+          fontFamily: "'Outfit', sans-serif",
         }}>
           IES<br />
-          <span style={{ color: '#c8ff00' }}>Albarregas</span>
+          <span style={{ color: '#c84b2f' }}>Albarregas</span>
         </h1>
 
         <p style={{
-          fontSize: '15px',
+          fontSize: '16px',
           color: 'rgba(255,255,255,0.45)',
           lineHeight: 1.7,
           marginBottom: '32px',
@@ -144,61 +208,47 @@ export default function HeroSection() {
 
         <div style={{ display: 'flex', gap: '12px', pointerEvents: 'auto' }}>
           <button style={{
-            background: '#ff3d00',
+            background: '#c84b2f',
             color: '#ffffff',
             border: 'none',
+            borderRadius: '6px',
             padding: '14px 32px',
-            fontSize: '12px',
-            fontWeight: 700,
-            letterSpacing: '0.12em',
+            fontSize: '13px',
+            fontWeight: 600,
+            letterSpacing: '0.06em',
             textTransform: 'uppercase',
             cursor: 'pointer',
-            fontFamily: "'Space Grotesk', sans-serif",
+            fontFamily: "'Outfit', sans-serif",
+            transition: 'background 0.2s',
           }}
-            onMouseEnter={e => e.target.style.background = '#ff6030'}
-            onMouseLeave={e => e.target.style.background = '#ff3d00'}
+            onMouseEnter={e => e.target.style.background = '#a83a20'}
+            onMouseLeave={e => e.target.style.background = '#c84b2f'}
           >
             Conoce el Centro
           </button>
           <button style={{
             background: 'transparent',
             color: '#ffffff',
-            border: '1px solid rgba(255,255,255,0.25)',
+            border: '1px solid rgba(255,255,255,0.2)',
+            borderRadius: '6px',
             padding: '14px 32px',
-            fontSize: '12px',
+            fontSize: '13px',
             fontWeight: 600,
-            letterSpacing: '0.12em',
+            letterSpacing: '0.06em',
             textTransform: 'uppercase',
             cursor: 'pointer',
-            fontFamily: "'Space Grotesk', sans-serif",
+            fontFamily: "'Outfit', sans-serif",
+            transition: 'all 0.2s',
           }}
-            onMouseEnter={e => { e.target.style.borderColor = '#c8ff00'; e.target.style.color = '#c8ff00' }}
-            onMouseLeave={e => { e.target.style.borderColor = 'rgba(255,255,255,0.25)'; e.target.style.color = '#ffffff' }}
+            onMouseEnter={e => { e.target.style.borderColor = '#c84b2f'; e.target.style.color = '#c84b2f' }}
+            onMouseLeave={e => { e.target.style.borderColor = 'rgba(255,255,255,0.2)'; e.target.style.color = '#ffffff' }}
           >
             Ver Ciclos
           </button>
         </div>
       </div>
 
-      {/* SCROLL */}
-      <div style={{
-        position: 'absolute',
-        bottom: '32px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 20,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '8px',
-        color: 'rgba(255,255,255,0.2)',
-        fontSize: '10px',
-        letterSpacing: '0.3em',
-        textTransform: 'uppercase',
-        pointerEvents: 'none',
-      }}>
       
-      </div>
 
     </section>
   )
